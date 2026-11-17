@@ -60,6 +60,3 @@ Creating a class currently allows it to have no categories until `add-category` 
 
 Testing so far used MySQL 8.0.46. Verification on the assignment’s supported MySQL 8.4 or 9.7 environment remains outstanding.
 
-## AI assistance
-
-I used claude for installation troubleshooting, concept explanations, debugging, and documentation. 
