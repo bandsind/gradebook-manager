@@ -62,4 +62,4 @@ Testing so far used MySQL 8.0.46. Verification on the assignment’s supported M
 
 ## AI assistance
 
-I used claude for installation troubleshooting, concept explanations, debugging, and documentation. I ran the command tests locally and reviewed the reported results.
+I used claude for installation troubleshooting, concept explanations, debugging, and documentation. 
