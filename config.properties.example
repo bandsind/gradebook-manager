@@ -1,0 +1,4 @@
+# Copy this file to config.properties and enter your local credentials.
+db.url=jdbc:mysql://127.0.0.1:3306/gradebook
+db.user=gradebook_app
+db.password=CHANGE_ME
