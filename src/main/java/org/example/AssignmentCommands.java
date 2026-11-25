@@ -2,24 +2,24 @@ package org.example;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.List;
 
 public class AssignmentCommands {
 
+    // Adds an assignment to one of the selected class's categories.
     public static void addAssignment(
             Connection connection, Integer classId, List<String> parts) {
 
         // Assignments belong to the selected class.
         if (classId == null) {
-            System.out.println("error: Select a class first.");
+            Output.error("Select a class first.");
             return;
         }
 
         if (parts.size() != 5) {
-            System.out.println(
-                    "error: Use add-assignment <name> <category> <points> \"<description>\"");
+            Output.error(
+                    "Use add-assignment <name> <category> <points> \"<description>\"");
             return;
         }
 
@@ -29,8 +29,7 @@ public class AssignmentCommands {
         BigDecimal points;
 
         if (name.isBlank() || category.isBlank() || description.isBlank()) {
-            System.out.println(
-                    "error: Name, category, and description cannot be blank.");
+            Output.error("Name, category, and description cannot be blank.");
             return;
         }
 
@@ -38,55 +37,73 @@ public class AssignmentCommands {
         try {
             points = new BigDecimal(parts.get(3));
         } catch (NumberFormatException e) {
-            System.out.println("error: Points must be a number.");
+            Output.error("Points must be a number.");
             return;
         }
 
         if (points.compareTo(BigDecimal.ZERO) <= 0) {
-            System.out.println("error: Points must be greater than zero.");
+            Output.error("Points must be greater than zero.");
             return;
         }
 
         // Match the DECIMAL(6,2) column without silently rounding.
         if (points.stripTrailingZeros().scale() > 2
                 || points.compareTo(new BigDecimal("9999.99")) > 0) {
-            System.out.println(
-                    "error: Points must fit within 9999.99 "
-                            + "with at most two decimal places.");
+            Output.error(
+                    "Points must fit within 9999.99 with at most two decimal places.");
             return;
         }
 
-        String sql = """
-                INSERT INTO ASSIGNMENT
-                    (class_id, category_name, name, description, point_value)
-                VALUES (?, ?, ?, ?, ?)
-                """;
-
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try {
             // Save the assignment under the selected class and category.
-            statement.setInt(1, classId);
-            statement.setString(2, category);
-            statement.setString(3, name);
-            statement.setString(4, description);
-            statement.setBigDecimal(5, points);
+            AssignmentData.insertAssignment(
+                    connection, classId, category, name, description, points);
 
-            statement.executeUpdate();
-
-            System.out.printf(
-                    "Added assignment: %s in %s, worth %s points.%n",
-                    name, category, points.toPlainString());
+            Output.info(String.format(
+                    "Added assignment: %s in %s, worth %s points.",
+                    name, category, points.toPlainString()));
 
         } catch (SQLException e) {
             if (e.getErrorCode() == 1062) {
-                System.out.println(
-                        "error: That assignment name already exists in this class.");
+                Output.error("That assignment name already exists in this class.");
             } else if (e.getErrorCode() == 1452) {
                 // The database requires a category in this same class.
-                System.out.println(
-                        "error: That category does not exist in the selected class.");
+                Output.error("That category does not exist in the selected class.");
             } else {
-                System.out.println("error: " + e.getMessage());
+                Output.error(e.getMessage());
             }
+        }
+    }
+
+    // Lists the selected class's assignments grouped by category, with each
+    // assignment's point value and each category's total possible points.
+    public static void showAssignments(
+            Connection connection, Integer classId, List<String> parts) {
+
+        // Assignments belong to the selected class.
+        if (classId == null) {
+            Output.error("Select a class first.");
+            return;
+        }
+
+        if (parts.size() != 1) {
+            Output.error("Use show-assignments");
+            return;
+        }
+
+        try {
+            List<AssignmentData.AssignmentRow> rows =
+                    AssignmentData.listAssignments(connection, classId);
+
+            if (rows.isEmpty()) {
+                Output.info("No categories in this class yet.");
+                return;
+            }
+
+            Output.printAssignments(rows);
+
+        } catch (SQLException e) {
+            Output.error(e.getMessage());
         }
     }
 }

@@ -5,6 +5,8 @@ import java.util.List;
 
 public class CommandParser {
 
+    // Splits one command line into the command name and its arguments.
+    // Text inside double quotes stays together as one argument.
     public static List<String> parse(String line) {
         // Hold the command and its arguments.
         List<String> parts = new ArrayList<>();
