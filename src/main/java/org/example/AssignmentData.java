@@ -19,6 +19,10 @@ public class AssignmentData {
             String description, BigDecimal categoryPossible) {
     }
 
+    // The ID and maximum points of one assignment, as the grade command needs them.
+    public record AssignmentInfo(int assignmentId, BigDecimal pointValue) {
+    }
+
     // Saves a new assignment under a category of the class.
     public static void insertAssignment(
             Connection connection, int classId, String category, String name,
@@ -86,16 +90,14 @@ public class AssignmentData {
         return rows;
     }
 
-    // Keep the ID and maximum points from the same assignment row.
-    public record AssignmentInfo(int assignmentId, BigDecimal pointValue) {
-    }
-
-    // Returns the ID and maximum points for an assignment in the class,
+    // Returns the ID and maximum points of an assignment in the class,
     // or null if the class has no assignment with that name.
     public static AssignmentInfo findAssignment(
             Connection connection, int classId, String assignment)
             throws SQLException {
 
+        // Assignment names are unique within a class (uq_assignment_name),
+        // so this finds at most one row.
         String sql = """
                 SELECT assignment_id, point_value
                 FROM ASSIGNMENT

@@ -56,15 +56,15 @@ public class GradeCommands {
 
         try {
             // The assignment must belong to the selected class.
-            AssignmentData.AssignmentInfo selectedAssignment =
+            AssignmentData.AssignmentInfo found =
                     AssignmentData.findAssignment(connection, classId, assignment);
 
-            if (selectedAssignment == null) {
+            if (found == null) {
                 Output.error("No assignment with that name in the selected class.");
                 return;
             }
 
-            BigDecimal maximum = selectedAssignment.pointValue();
+            BigDecimal maximum = found.pointValue();
 
             // The student must exist and be enrolled in this class.
             StudentData.StudentInClass student =
@@ -76,7 +76,7 @@ public class GradeCommands {
 
             GradeData.saveGrade(
                     connection, student.studentId(), classId,
-                    selectedAssignment.assignmentId(), points);
+                    found.assignmentId(), points);
 
             Output.info(String.format(
                     "Recorded grade: %s points for %s on %s.",
@@ -93,9 +93,8 @@ public class GradeCommands {
 
         } catch (SQLException e) {
             if (e.getErrorCode() == 1452) {
-                // The enrollment or assignment may have changed since our checks.
-                Output.error("The enrollment or assignment is no longer valid "
-                        + "for the selected class.");
+                // The database refuses grades for students not in the class.
+                Output.error("That student is not enrolled in the selected class.");
             } else {
                 Output.error(e.getMessage());
             }
