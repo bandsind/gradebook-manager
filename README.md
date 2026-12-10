@@ -197,4 +197,4 @@ The following full plans were transcribed from the rerun screenshots. The uninde
 
 ## AI-use statement
 
-I used OpenAI ChatGPT throughout the project to explain concepts and help debug problems. I shared the class AI policy this way it does not doe the work for me and asked for guided explanations and questions to support my understanding. 
+I used claude throughout the project to explain concepts and help debug problems. I shared the class AI policy this way it does not doe the work for me and asked for guided explanations and questions to support my understanding. 
